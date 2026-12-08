@@ -31,23 +31,30 @@ class MarketService:
 
     async def set_enabled(self, enabled: bool) -> None:
         await self.repo.update_setting("enabled", bool(enabled))
-        await self.storage.with_lock(
-            lambda d: ensure_market_structure(d)["market"]["settings"].__setitem__("enabled", bool(enabled))
-        )
+
+        def mutate(d: dict[str, Any]) -> None:
+            ensure_market_structure(d)
+            d["market"]["settings"]["enabled"] = bool(enabled)
+
+        await self.storage.with_lock(mutate)
 
     async def set_fee_percent(self, fee_percent: int) -> None:
         await self.repo.update_setting("fee_percent", int(fee_percent))
-        await self.storage.with_lock(
-            lambda d: ensure_market_structure(d)["market"]["settings"].__setitem__("fee_percent", int(fee_percent))
-        )
+
+        def mutate(d: dict[str, Any]) -> None:
+            ensure_market_structure(d)
+            d["market"]["settings"]["fee_percent"] = int(fee_percent)
+
+        await self.storage.with_lock(mutate)
 
     async def set_max_listings(self, max_listings_per_user: int) -> None:
         await self.repo.update_setting("max_listings_per_user", int(max_listings_per_user))
-        await self.storage.with_lock(
-            lambda d: ensure_market_structure(d)["market"]["settings"].__setitem__(
-                "max_listings_per_user", int(max_listings_per_user)
-            )
-        )
+
+        def mutate(d: dict[str, Any]) -> None:
+            ensure_market_structure(d)
+            d["market"]["settings"]["max_listings_per_user"] = int(max_listings_per_user)
+
+        await self.storage.with_lock(mutate)
 
     async def upsert_store_item(self, card_name: str, stock: int, price_override: int | None = None) -> tuple[bool, str]:
         def mutate(d: dict[str, Any]) -> tuple[bool, str, int]:
@@ -69,7 +76,11 @@ class MarketService:
 
     async def remove_store_item(self, card_name: str) -> None:
         await self.repo.remove_store_item(card_name)
-        await self.storage.with_lock(lambda d: ensure_market_structure(d)["market"]["store"]["items"].pop(card_name, None))
+        def mutate(d: dict[str, Any]) -> None:
+            ensure_market_structure(d)
+            d["market"]["store"]["items"].pop(card_name, None)
+
+        await self.storage.with_lock(mutate)
 
     async def toggle_store_item(self, card_name: str, enabled: bool) -> tuple[bool, str]:
         ok = await self.repo.toggle_store_item(card_name, enabled)

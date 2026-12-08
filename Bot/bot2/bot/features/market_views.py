@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import discord
 
 from bot.data.constants import rarity_icon as _ri
-from bot.utils.interaction_visibility import error_reply
+from bot.utils.interaction_visibility import error_reply, smart_reply
 from bot.utils.market_logic import (
     PAGE_SIZE,
     SORT_LABELS,
